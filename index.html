@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevConcepts — Bibliotecas, Frameworks, APIs & IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e8f0;
+    --muted: #7a7a90;
+    --accent-lib: #00e5ff;
+    --accent-fw: #b388ff;
+    --accent-api: #69ff47;
+    --accent-ia: #ff6d00;
+    --accent-claude: #ff9966;
+    --accent-chatgpt: #19c37d;
+    --accent-gemini: #4285f4;
+    --accent-copilot: #f0f0f0;
+    --glow-lib: rgba(0,229,255,0.15);
+    --glow-fw: rgba(179,136,255,0.15);
+    --glow-api: rgba(105,255,71,0.15);
+    --glow-ia: rgba(255,109,0,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    height: 60px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent-lib); }
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 7rem 3rem 5rem;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  }
+  .hero-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent-lib);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent-lib); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 560px;
+    margin: 0 auto 3rem;
+  }
+  .pill-row {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+  .pill {
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid;
+  }
+  .pill-lib { color: var(--accent-lib); border-color: rgba(0,229,255,0.3); background: rgba(0,229,255,0.07); }
+  .pill-fw  { color: var(--accent-fw);  border-color: rgba(179,136,255,0.3); background: rgba(179,136,255,0.07); }
+  .pill-api { color: var(--accent-api); border-color: rgba(105,255,71,0.3); background: rgba(105,255,71,0.07); }
+  .pill-ia  { color: var(--accent-ia);  border-color: rgba(255,109,0,0.3); background: rgba(255,109,0,0.07); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+  section { padding: 5rem 0; position: relative; }
+  section + section { border-top: 1px solid var(--border); }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 2.5rem;
+    line-height: 1.1;
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    padding: 1.2rem 1.5rem;
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  th.col-lib { color: var(--accent-lib); }
+  th.col-fw  { color: var(--accent-fw); }
+  th.col-api { color: var(--accent-api); }
+  th.col-row { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  td {
+    padding: 1.1rem 1.5rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    vertical-align: top;
+  }
+  td.row-header {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    width: 140px;
+  }
+  .tag-sm {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    margin: 2px;
+  }
+  .tag-lib { background: rgba(0,229,255,0.12); color: var(--accent-lib); }
+  .tag-fw  { background: rgba(179,136,255,0.12); color: var(--accent-fw); }
+  .tag-api { background: rgba(105,255,71,0.12); color: var(--accent-api); }
+
+  /* ── CODE EXAMPLES TABS ── */
+  .lang-tabs {
+    display: flex; gap: 0; margin-bottom: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lang-tab {
+    padding: 0.7rem 1.5rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+  .lang-tab.active { color: var(--accent-lib); border-bottom-color: var(--accent-lib); }
+  .lang-tab:hover:not(.active) { color: var(--text); }
+
+  .code-panels { display: none; }
+  .code-panels.active { display: block; }
+
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .code-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .code-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .code-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .code-card-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+  .badge-lib { color: var(--accent-lib); border-color: rgba(0,229,255,0.4); }
+  .badge-fw  { color: var(--accent-fw);  border-color: rgba(179,136,255,0.4); }
+  .badge-api { color: var(--accent-api); border-color: rgba(105,255,71,0.4); }
+  pre {
+    padding: 1.2rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: #c9d1d9;
+  }
+  .c-kw { color: #ff79c6; }
+  .c-fn { color: #50fa7b; }
+  .c-str { color: #f1fa8c; }
+  .c-cm { color: #6272a4; }
+  .c-var { color: #8be9fd; }
+  .c-num { color: #bd93f9; }
+  .c-cls { color: #ffb86c; }
+  .c-dec { color: #ff79c6; }
+
+  /* ── AI CARDS ── */
+  .ai-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 2rem;
+  }
+  @media(max-width: 600px) { .ai-grid { grid-template-columns: 1fr; } }
+
+  .ai-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .ai-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .ai-card-banner {
+    height: 6px;
+  }
+  .banner-claude  { background: linear-gradient(90deg, #ff6b35, #ff9966, #ffcc80); }
+  .banner-chatgpt { background: linear-gradient(90deg, #10a37f, #19c37d, #3dffa0); }
+  .banner-gemini  { background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc04, #34a853); }
+  .banner-copilot { background: linear-gradient(90deg, #0078d4, #40b4ff, #ffffff); }
+
+  .ai-card-body { padding: 2rem; }
+  .ai-card-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .ai-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .ai-creator {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .ai-badge {
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    border: 1px solid;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+  .badge-claude  { color: var(--accent-claude);  border-color: rgba(255,153,102,0.4); background: rgba(255,153,102,0.08); }
+  .badge-chatgpt { color: var(--accent-chatgpt); border-color: rgba(25,195,125,0.4); background: rgba(25,195,125,0.08); }
+  .badge-gemini  { color: var(--accent-gemini);  border-color: rgba(66,133,244,0.4); background: rgba(66,133,244,0.08); }
+  .badge-copilot { color: #aaccee; border-color: rgba(170,204,238,0.3); background: rgba(170,204,238,0.06); }
+
+  .ai-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .info-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+  }
+  .info-block-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .info-block-val {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .ciclo-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    color: var(--text);
+  }
+  .ciclo-steps {
+    display: flex; gap: 0; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .ciclo-step {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .ciclo-step .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ciclo-step .arrow { color: var(--border); font-size: 0.7rem; margin: 0 4px; }
+  .step-claude  { background: rgba(255,153,102,0.2); color: var(--accent-claude); }
+  .step-chatgpt { background: rgba(25,195,125,0.2); color: var(--accent-chatgpt); }
+  .step-gemini  { background: rgba(66,133,244,0.2); color: var(--accent-gemini); }
+  .step-copilot { background: rgba(170,204,238,0.15); color: #aaccee; }
+
+  .install-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .install-header {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .install-block pre { padding: 0.9rem 1rem; font-size: 0.75rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  footer p { color: var(--muted); font-size: 0.82rem; }
+  .footer-lang-badges { display: flex; gap: 0.5rem; }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: none; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width: 768px) {
+    nav { padding: 0 1.5rem; }
+    .container { padding: 0 1.5rem; }
+    .hero { padding: 5rem 1.5rem 3rem; }
+    .nav-links { display: none; }
+    footer { padding: 2rem 1.5rem; }
+    .info-grid { grid-template-columns: 1fr; }
+    .ai-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Dev<span>Concepts</span></div>
+  <ul class="nav-links">
+    <li><a href="#comparativa">Comparativa</a></li>
+    <li><a href="#ejemplos">Ejemplos</a></li>
+    <li><a href="#ia">IA para Dev</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid-bg"></div>
+  <div style="position:relative; z-index:1;">
+    <div class="hero-tag">GUÍA DE REFERENCIA · 2026</div>
+    <h1>Bibliotecas, Frameworks,<br><em>APIs E IA</em></h1>
+    <p class="hero-sub">Todo lo que necesitás saber sobre los pilares del desarrollo moderno, con ejemplos en JavaScript y Java.</p>
+    <div class="pill-row">
+      <span class="pill pill-lib">Bibliotecas</span>
+      <span class="pill pill-fw">Frameworks</span>
+      <span class="pill pill-api">APIs</span>
+      <span class="pill pill-ia">IA para Dev</span>
+    </div>
+  </div>
+</header>
+
+<!-- SECCIÓN 1: COMPARATIVA -->
+<section id="comparativa">
+  <div class="container">
+    <div class="section-label">01 — Conceptos fundamentales</div>
+    <h2 class="section-title">Comparativa general</h2>
+
+    <div class="table-wrap fade-up">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-row">Aspecto</th>
+            <th class="col-lib">📦 Biblioteca</th>
+            <th class="col-fw">🏗️ Framework</th>
+            <th class="col-api">🔌 API</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-header">Definición</td>
+            <td>Conjunto de funciones/clases reutilizables que el desarrollador llama cuando lo necesita.</td>
+            <td>Estructura completa que dicta la arquitectura y el flujo del proyecto; el framework llama a tu código.</td>
+            <td>Interfaz contractual que permite que dos sistemas se comuniquen mediante peticiones y respuestas definidas.</td>
+          </tr>
+          <tr>
+            <td class="row-header">Control</td>
+            <td>Vos controlás cuándo y cómo usarla.</td>
+            <td>El framework controla el flujo; seguís sus reglas (Inversión de Control).</td>
+            <td>Definida por el proveedor; vos consumís sus endpoints.</td>
+          </tr>
+          <tr>
+            <td class="row-header">Flexibilidad</td>
+            <td>🟢 Alta — combinás varias sin restricciones.</td>
+            <td>🟡 Media — dentro del ecosistema del framework.</td>
+            <td>🔵 Variable — depende del contrato del proveedor.</td>
+          </tr>
+          <tr>
+            <td class="row-header">Curva aprendizaje</td>
+            <td>Baja-media. Solo aprendés las funciones que usás.</td>
+            <td>Media-alta. Requiere entender su ciclo de vida completo.</td>
+            <td>Baja. Solo necesitás leer su documentación.</td>
+          </tr>
+          <tr>
+            <td class="row-header">Ejemplos JS</td>
+            <td>
+              <span class="tag-sm tag-lib">React</span>
+              <span class="tag-sm tag-lib">Lodash</span>
+              <span class="tag-sm tag-lib">Axios</span>
+              <span class="tag-sm tag-lib">D3.js</span>
+            </td>
+            <td>
+              <span class="tag-sm tag-fw">Next.js</span>
+              <span class="tag-sm tag-fw">Angular</span>
+              <span class="tag-sm tag-fw">NestJS</span>
+              <span class="tag-sm tag-fw">Express</span>
+            </td>
+            <td>
+              <span class="tag-sm tag-api">REST API</span>
+              <span class="tag-sm tag-api">GraphQL</span>
+              <span class="tag-sm tag-api">Fetch API</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="row-header">Ejemplos Java</td>
+            <td>
+              <span class="tag-sm tag-lib">Apache Commons</span>
+              <span class="tag-sm tag-lib">Guava</span>
+              <span class="tag-sm tag-lib">Jackson</span>
+              <span class="tag-sm tag-lib">Lombok</span>
+            </td>
+            <td>
+              <span class="tag-sm tag-fw">Spring Boot</span>
+              <span class="tag-sm tag-fw">Micronaut</span>
+              <span class="tag-sm tag-fw">Quarkus</span>
+              <span class="tag-sm tag-fw">Jakarta EE</span>
+            </td>
+            <td>
+              <span class="tag-sm tag-api">JAX-RS</span>
+              <span class="tag-sm tag-api">HttpClient</span>
+              <span class="tag-sm tag-api">OpenAPI</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="row-header">Analogía</td>
+            <td>🔧 Caja de herramientas: elegís qué herramienta usar y cuándo.</td>
+            <td>🏠 Casa prefabricada: habitás en su estructura ya diseñada.</td>
+            <td>📡 Enchufe eléctrico: protocolo estándar para conectar dispositivos distintos.</td>
+          </tr>
+          <tr>
+            <td class="row-header">Caso de uso ideal</td>
+            <td>Agregar funcionalidad específica a un proyecto existente.</td>
+            <td>Proyectos nuevos que se benefician de convenciones establecidas.</td>
+            <td>Integrar servicios externos: pagos, mapas, redes sociales, IA.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 2: EJEMPLOS DE CÓDIGO -->
+<section id="ejemplos">
+  <div class="container">
+    <div class="section-label">02 — Código en acción</div>
+    <h2 class="section-title">Ejemplos de uso</h2>
+
+    <div class="lang-tabs">
+      <button class="lang-tab active" onclick="switchLang('js', this)">JavaScript</button>
+      <button class="lang-tab" onclick="switchLang('java', this)">Java</button>
+    </div>
+
+    <!-- JS PANELS -->
+    <div id="js" class="code-panels active" style="margin-top: 1.5rem;">
+      <div class="examples-grid">
+
+        <!-- Biblioteca JS -->
+        <div class="code-card fade-up">
+          <div class="code-card-header">
+            <div class="code-card-title" style="color: var(--accent-lib)">📦 Lodash — Biblioteca</div>
+            <span class="code-card-badge badge-lib">library</span>
+          </div>
+          <pre><span class="c-cm">// npm install lodash</span>
+<span class="c-kw">import</span> _ <span class="c-kw">from</span> <span class="c-str">'lodash'</span>;
+
+<span class="c-kw">const</span> <span class="c-var">usuarios</span> = [
+  { nombre: <span class="c-str">'Ana'</span>, edad: <span class="c-num">30</span>, activo: <span class="c-kw">true</span> },
+  { nombre: <span class="c-str">'Juan'</span>, edad: <span class="c-num">25</span>, activo: <span class="c-kw">false</span> },
+  { nombre: <span class="c-str">'María'</span>, edad: <span class="c-num">35</span>, activo: <span class="c-kw">true</span> },
+];
+
+<span class="c-cm">// Filtrar y agrupar con funciones de Lodash</span>
+<span class="c-kw">const</span> <span class="c-var">activos</span> = _.filter(usuarios, <span class="c-str">'activo'</span>);
+<span class="c-kw">const</span> <span class="c-var">porEdad</span> = _.sortBy(activos, [<span class="c-str">'edad'</span>]);
+<span class="c-kw">const</span> <span class="c-var">nombres</span> = _.map(porEdad, <span class="c-str">'nombre'</span>);
+
+console.<span class="c-fn">log</span>(nombres); <span class="c-cm">// ['Ana', 'María']</span>
+
+<span class="c-cm">// Agrupar por rango de edad</span>
+<span class="c-kw">const</span> <span class="c-var">grupos</span> = _.groupBy(usuarios, u =>
+  u.edad &lt; <span class="c-num">30</span> ? <span class="c-str">'joven'</span> : <span class="c-str">'adulto'</span>
+);</pre>
+        </div>
+
+        <!-- Framework JS -->
+        <div class="code-card fade-up">
+          <div class="code-card-header">
+            <div class="code-card-title" style="color: var(--accent-fw)">🏗️ React — Framework UI</div>
+            <span class="code-card-badge badge-fw">framework</span>
+          </div>
+          <pre><span class="c-cm">// El framework controla el ciclo de vida</span>
+<span class="c-kw">import</span> { useState, useEffect } <span class="c-kw">from</span> <span class="c-str">'react'</span>;
+
+<span class="c-kw">function</span> <span class="c-fn">ListaUsuarios</span>() {
+  <span class="c-kw">const</span> [usuarios, setUsuarios] = <span class="c-fn">useState</span>([]);
+  <span class="c-kw">const</span> [carga, setCarga] = <span class="c-fn">useState</span>(<span class="c-kw">true</span>);
+
+  <span class="c-cm">// Hook: React decide cuándo llamarlo</span>
+  <span class="c-fn">useEffect</span>(() => {
+    <span class="c-fn">fetch</span>(<span class="c-str">'/api/usuarios'</span>)
+      .then(r => r.<span class="c-fn">json</span>())
+      .then(data => {
+        <span class="c-fn">setUsuarios</span>(data);
+        <span class="c-fn">setCarga</span>(<span class="c-kw">false</span>);
+      });
+  }, []);
+
+  <span class="c-kw">if</span> (carga) <span class="c-kw">return</span> &lt;<span class="c-cls">p</span>&gt;Cargando...&lt;/<span class="c-cls">p</span>&gt;;
+
+  <span class="c-kw">return</span> (
+    &lt;<span class="c-cls">ul</span>&gt;
+      {usuarios.<span class="c-fn">map</span>(u => (
+        &lt;<span class="c-cls">li</span> key={u.id}&gt;{u.nombre}&lt;/<span class="c-cls">li</span>&gt;
+      ))}
+    &lt;/<span class="c-cls">ul</span>&gt;
+  );
+}</pre>
+        </div>
+
+        <!-- API JS -->
+        <div class="code-card fade-up">
+          <div class="code-card-header">
+            <div class="code-card-title" style="color: var(--accent-api)">🔌 Fetch API — REST</div>
+            <span class="code-card-badge badge-api">api</span>
+          </div>
+          <pre><span class="c-cm">// Consumir una API REST pública</span>
+<span class="c-kw">const</span> <span class="c-fn">obtenerClima</span> = <span class="c-kw">async</span> (ciudad) => {
+  <span class="c-kw">const</span> KEY = <span class="c-str">'TU_API_KEY'</span>;
+  <span class="c-kw">const</span> URL = <span class="c-str">`https://api.openweathermap.org/
+    data/2.5/weather?q=${ciudad}&key=${KEY}`</span>;
+
+  <span class="c-kw">try</span> {
+    <span class="c-kw">const</span> res = <span class="c-kw">await</span> <span class="c-fn">fetch</span>(URL);
+
+    <span class="c-kw">if</span> (!res.ok) <span class="c-kw">throw new</span> <span class="c-cls">Error</span>(<span class="c-str">'Sin datos'</span>);
+
+    <span class="c-kw">const</span> { main, weather } = <span class="c-kw">await</span> res.<span class="c-fn">json</span>();
+
+    <span class="c-kw">return</span> {
+      temp: main.temp,
+      desc: weather[<span class="c-num">0</span>].description,
+      humedad: main.humidity,
+    };
+  } <span class="c-kw">catch</span> (err) {
+    console.<span class="c-fn">error</span>(<span class="c-str">'API Error:'</span>, err);
+  }
+};
+
+<span class="c-fn">obtenerClima</span>(<span class="c-str">'Buenos Aires'</span>)
+  .then(console.<span class="c-fn">log</span>);</pre>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JAVA PANELS -->
+    <div id="java" class="code-panels" style="margin-top: 1.5rem;">
+      <div class="examples-grid">
+
+        <!-- Biblioteca Java -->
+        <div class="code-card fade-up">
+          <div class="code-card-header">
+            <div class="code-card-title" style="color: var(--accent-lib)">📦 Jackson — Biblioteca</div>
+            <span class="code-card-badge badge-lib">library</span>
+          </div>
+          <pre><span class="c-cm">// pom.xml: com.fasterxml.jackson.core</span>
+<span class="c-kw">import</span> com.fasterxml.jackson.databind.*;
+
+<span class="c-dec">@Data</span>
+<span class="c-kw">public class</span> <span class="c-cls">Usuario</span> {
+  <span class="c-kw">private</span> <span class="c-cls">String</span> nombre;
+  <span class="c-kw">private int</span> edad;
+  <span class="c-kw">private boolean</span> activo;
+}
+
+<span class="c-kw">public class</span> <span class="c-cls">EjemploJackson</span> {
+  <span class="c-kw">public static void</span> <span class="c-fn">main</span>(<span class="c-cls">String</span>[] args)
+      <span class="c-kw">throws</span> <span class="c-cls">Exception</span> {
+
+    <span class="c-cls">ObjectMapper</span> mapper = <span class="c-kw">new</span> <span class="c-cls">ObjectMapper</span>();
+
+    <span class="c-cm">// Objeto → JSON</span>
+    <span class="c-cls">Usuario</span> u = <span class="c-kw">new</span> <span class="c-cls">Usuario</span>();
+    u.<span class="c-fn">setNombre</span>(<span class="c-str">"Ana"</span>);
+    u.<span class="c-fn">setEdad</span>(<span class="c-num">30</span>);
+    <span class="c-cls">String</span> json = mapper.<span class="c-fn">writeValueAsString</span>(u);
+    <span class="c-cm">// {"nombre":"Ana","edad":30}</span>
+
+    <span class="c-cm">// JSON → Objeto</span>
+    <span class="c-cls">Usuario</span> parsed = mapper.<span class="c-fn">readValue</span>(
+      json, <span class="c-cls">Usuario</span>.<span class="c-kw">class</span>
+    );
+    <span class="c-cls">System</span>.out.<span class="c-fn">println</span>(parsed.<span class="c-fn">getNombre</span>());
+  }
+}</pre>
+        </div>
+
+        <!-- Framework Java -->
+        <div class="code-card fade-up">
+          <div class="code-card-header">
+            <div class="code-card-title" style="color: var(--accent-fw)">🏗️ Spring Boot — Framework</div>
+            <span class="code-card-badge badge-fw">framework</span>
+          </div>
+          <pre><span class="c-cm">// Spring controla el ciclo de vida</span>
+<span class="c-dec">@RestController</span>
+<span class="c-dec">@RequestMapping</span>(<span class="c-str">"/api/usuarios"</span>)
+<span class="c-kw">public class</span> <span class="c-cls">UsuarioController</span> {
+
+  <span class="c-dec">@Autowired</span> <span class="c-cm">// DI — el framework inyecta</span>
+  <span class="c-kw">private</span> <span class="c-cls">UsuarioService</span> service;
+
+  <span class="c-dec">@GetMapping</span>
+  <span class="c-kw">public</span> <span class="c-cls">List</span>&lt;<span class="c-cls">Usuario</span>&gt; <span class="c-fn">listar</span>() {
+    <span class="c-kw">return</span> service.<span class="c-fn">findAll</span>();
+  }
+
+  <span class="c-dec">@PostMapping</span>
+  <span class="c-kw">public</span> <span class="c-cls">ResponseEntity</span>&lt;<span class="c-cls">Usuario</span>&gt; <span class="c-fn">crear</span>(
+      <span class="c-dec">@RequestBody</span> <span class="c-cls">Usuario</span> u) {
+    <span class="c-cls">Usuario</span> guardado = service.<span class="c-fn">save</span>(u);
+    <span class="c-kw">return</span> <span class="c-cls">ResponseEntity</span>
+      .<span class="c-fn">status</span>(<span class="c-num">201</span>)
+      .<span class="c-fn">body</span>(guardado);
+  }
+
+  <span class="c-dec">@DeleteMapping</span>(<span class="c-str">"/{id}"</span>)
+  <span class="c-kw">public void</span> <span class="c-fn">eliminar</span>(<span class="c-dec">@PathVariable</span> <span class="c-cls">Long</span> id) {
+    service.<span class="c-fn">deleteById</span>(id);
+  }
+}</pre>
+        </div>
+
+        <!-- API Java -->
+        <div class="code-card fade-up">
+          <div class="code-card-header">
+            <div class="code-card-title" style="color: var(--accent-api)">🔌 HttpClient — API REST</div>
+            <span class="code-card-badge badge-api">api</span>
+          </div>
+          <pre><span class="c-cm">// Java 11+ HttpClient nativo</span>
+<span class="c-kw">import</span> java.net.http.*;
+<span class="c-kw">import</span> java.net.URI;
+
+<span class="c-kw">public class</span> <span class="c-cls">ApiClima</span> {
+  <span class="c-kw">public static void</span> <span class="c-fn">main</span>(<span class="c-cls">String</span>[] a)
+      <span class="c-kw">throws</span> <span class="c-cls">Exception</span> {
+
+    <span class="c-cls">HttpClient</span> client = <span class="c-cls">HttpClient</span>.<span class="c-fn">newHttpClient</span>();
+
+    <span class="c-cls">HttpRequest</span> req = <span class="c-cls">HttpRequest</span>.<span class="c-fn">newBuilder</span>()
+      .<span class="c-fn">uri</span>(<span class="c-cls">URI</span>.<span class="c-fn">create</span>(
+        <span class="c-str">"https://api.openweathermap.org"</span>
+        + <span class="c-str">"/data/2.5/weather?q=BuenosAires"</span>
+        + <span class="c-str">"&appid=TU_KEY"</span>))
+      .<span class="c-fn">GET</span>()
+      .<span class="c-fn">build</span>();
+
+    <span class="c-cls">HttpResponse</span>&lt;<span class="c-cls">String</span>&gt; res =
+      client.<span class="c-fn">send</span>(req,
+        <span class="c-cls">HttpResponse</span>.<span class="c-cls">BodyHandlers</span>
+          .<span class="c-fn">ofString</span>());
+
+    <span class="c-cls">System</span>.out.<span class="c-fn">println</span>(res.<span class="c-fn">statusCode</span>());
+    <span class="c-cls">System</span>.out.<span class="c-fn">println</span>(res.<span class="c-fn">body</span>());
+  }
+}</pre>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 3: IA PARA DESARROLLO -->
+<section id="ia">
+  <div class="container">
+    <div class="section-label">03 — Inteligencia Artificial para desarrolladores</div>
+    <h2 class="section-title">IAs que podés usar hoy</h2>
+
+    <div class="ai-grid">
+
+      <!-- CLAUDE -->
+      <div class="ai-card fade-up">
+        <div class="ai-card-banner banner-claude"></div>
+        <div class="ai-card-body">
+          <div class="ai-card-top">
+            <div>
+              <div class="ai-name">Claude</div>
+              <div class="ai-creator">por Anthropic</div>
+            </div>
+            <span class="ai-badge badge-claude">IA conversacional · código</span>
+          </div>
+          <p class="ai-desc">
+            Modelo de lenguaje grande creado por Anthropic (2021), empresa fundada por ex-investigadores de OpenAI como Dario y Daniela Amodei. Diseñado con foco en seguridad, honestidad y utilidad. Destaca en razonamiento complejo, escritura de código y análisis de documentos largos. Desde 2025 incluye Claude Code, agente de programación en línea de comandos.
+          </p>
+          <div class="info-grid">
+            <div class="info-block">
+              <div class="info-block-label">Origen</div>
+              <div class="info-block-val">San Francisco, EE.UU. · 2021</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Modelos actuales</div>
+              <div class="info-block-val">Haiku 4.5 · Sonnet 4.6 · Opus 4.6</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Acceso gratuito</div>
+              <div class="info-block-val">claude.ai — plan Free disponible</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">API</div>
+              <div class="info-block-val">console.anthropic.com</div>
+            </div>
+          </div>
+          <div class="ciclo-title">Ciclo de uso</div>
+          <div class="ciclo-steps">
+            <div class="ciclo-step"><span class="step-num step-claude">1</span>Registrarse</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-claude">2</span>Obtener API Key</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-claude">3</span>Enviar prompt</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-claude">4</span>Recibir respuesta</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-claude">5</span>Integrar en app</div>
+          </div>
+          <div class="install-block">
+            <div class="install-header">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              terminal
+            </div>
+            <pre><span class="c-cm"># Instalar SDK de Node.js</span>
+npm install @anthropic-ai/sdk
+
+<span class="c-cm"># O para Python</span>
+pip install anthropic
+
+<span class="c-cm"># Configurar API Key</span>
+export ANTHROPIC_API_KEY="sk-ant-..."
+
+<span class="c-cm"># Claude Code (CLI para código)</span>
+npm install -g @anthropic-ai/claude-code
+claude-code</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHATGPT -->
+      <div class="ai-card fade-up">
+        <div class="ai-card-banner banner-chatgpt"></div>
+        <div class="ai-card-body">
+          <div class="ai-card-top">
+            <div>
+              <div class="ai-name">ChatGPT</div>
+              <div class="ai-creator">por OpenAI</div>
+            </div>
+            <span class="ai-badge badge-chatgpt">IA conversacional · código</span>
+          </div>
+          <p class="ai-desc">
+            Desarrollado por OpenAI (fundada en 2015 por Sam Altman, Elon Musk y otros), ChatGPT fue la primera IA conversacional en masificarse globalmente (noviembre 2022). Corre sobre la familia de modelos GPT. Especialmente fuerte en generación creativa de texto, codificación y razonamiento multimodal. Integrado con el ecosistema Microsoft (VS Code, GitHub Copilot).
+          </p>
+          <div class="info-grid">
+            <div class="info-block">
+              <div class="info-block-label">Origen</div>
+              <div class="info-block-val">San Francisco, EE.UU. · 2015/2022</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Modelos actuales</div>
+              <div class="info-block-val">GPT-4.1 · GPT-5 · o1 · o3</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Acceso gratuito</div>
+              <div class="info-block-val">chatgpt.com — GPT-5 con límites</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">API</div>
+              <div class="info-block-val">platform.openai.com</div>
+            </div>
+          </div>
+          <div class="ciclo-title">Ciclo de uso</div>
+          <div class="ciclo-steps">
+            <div class="ciclo-step"><span class="step-num step-chatgpt">1</span>Crear cuenta</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-chatgpt">2</span>Generar API Key</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-chatgpt">3</span>Definir sistema</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-chatgpt">4</span>Llamar endpoint</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-chatgpt">5</span>Usar respuesta</div>
+          </div>
+          <div class="install-block">
+            <div class="install-header">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              terminal
+            </div>
+            <pre><span class="c-cm"># SDK oficial de Node.js</span>
+npm install openai
+
+<span class="c-cm"># Python</span>
+pip install openai
+
+<span class="c-cm"># Configurar clave</span>
+export OPENAI_API_KEY="sk-..."
+
+<span class="c-cm"># Uso rápido (Node.js)</span>
+<span class="c-kw">import</span> OpenAI <span class="c-kw">from</span> <span class="c-str">'openai'</span>;
+<span class="c-kw">const</span> ai = <span class="c-kw">new</span> <span class="c-fn">OpenAI</span>();
+<span class="c-kw">const</span> r = <span class="c-kw">await</span> ai.chat.completions.<span class="c-fn">create</span>({...});</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- GEMINI -->
+      <div class="ai-card fade-up">
+        <div class="ai-card-banner banner-gemini"></div>
+        <div class="ai-card-body">
+          <div class="ai-card-top">
+            <div>
+              <div class="ai-name">Gemini</div>
+              <div class="ai-creator">por Google DeepMind</div>
+            </div>
+            <span class="ai-badge badge-gemini">IA multimodal · nativa</span>
+          </div>
+          <p class="ai-desc">
+            Creado por Google DeepMind, Gemini (antes Google Bard, 2023) fue diseñado multimodal desde su base: procesa texto, imágenes, audio y video de forma nativa. Integración directa con todo el ecosistema Google (Workspace, Drive, BigQuery, Vertex AI). La versión 2.5 Pro cuenta con una ventana de contexto de 1 millón de tokens. Ideal para proyectos sobre Google Cloud.
+          </p>
+          <div class="info-grid">
+            <div class="info-block">
+              <div class="info-block-label">Origen</div>
+              <div class="info-block-val">Mountain View, EE.UU. · 2023</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Modelos actuales</div>
+              <div class="info-block-val">2.5 Pro · 2.5 Flash · Gemini 3 Pro</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Acceso gratuito</div>
+              <div class="info-block-val">gemini.google.com — plan Free</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">API</div>
+              <div class="info-block-val">ai.google.dev / Vertex AI</div>
+            </div>
+          </div>
+          <div class="ciclo-title">Ciclo de uso</div>
+          <div class="ciclo-steps">
+            <div class="ciclo-step"><span class="step-num step-gemini">1</span>Google Cloud</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-gemini">2</span>AI Studio Key</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-gemini">3</span>Elegir modelo</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-gemini">4</span>Enviar input</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-gemini">5</span>Procesar salida</div>
+          </div>
+          <div class="install-block">
+            <div class="install-header">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              terminal
+            </div>
+            <pre><span class="c-cm"># SDK de Google AI para Node.js</span>
+npm install @google/generative-ai
+
+<span class="c-cm"># Python</span>
+pip install google-generativeai
+
+<span class="c-cm"># Configurar clave (desde ai.google.dev)</span>
+export GEMINI_API_KEY="AIza..."
+
+<span class="c-cm"># Uso básico compatible con SDK OpenAI</span>
+<span class="c-cm"># base_url: generativelanguage.googleapis.com</span>
+<span class="c-cm"># model: "gemini-2.5-flash"</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- GITHUB COPILOT -->
+      <div class="ai-card fade-up">
+        <div class="ai-card-banner banner-copilot"></div>
+        <div class="ai-card-body">
+          <div class="ai-card-top">
+            <div>
+              <div class="ai-name">GitHub Copilot</div>
+              <div class="ai-creator">por GitHub / Microsoft</div>
+            </div>
+            <span class="ai-badge badge-copilot">IA integrada en IDE</span>
+          </div>
+          <p class="ai-desc">
+            Desarrollado por GitHub (subsidiaria de Microsoft) junto con OpenAI, lanzado en 2021 como extensión de VS Code. Es la IA más integrada directamente en el flujo de trabajo del desarrollador: autocompletado inteligente en tiempo real, generación de funciones completas, chat en el IDE, revisión de código y explicación de errores. Usa modelos GPT y Claude dependiendo de la tarea.
+          </p>
+          <div class="info-grid">
+            <div class="info-block">
+              <div class="info-block-label">Origen</div>
+              <div class="info-block-val">GitHub (Microsoft) · 2021</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Motor subyacente</div>
+              <div class="info-block-val">GPT-4o · Claude · modelos propios</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Prueba gratuita</div>
+              <div class="info-block-val">30 días · luego desde $10/mes</div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-label">Plataformas</div>
+              <div class="info-block-val">VS Code · JetBrains · Neovim</div>
+            </div>
+          </div>
+          <div class="ciclo-title">Ciclo de uso</div>
+          <div class="ciclo-steps">
+            <div class="ciclo-step"><span class="step-num step-copilot">1</span>Cuenta GitHub</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-copilot">2</span>Activar Copilot</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-copilot">3</span>Instalar ext.</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-copilot">4</span>Escribir código</div>
+            <div class="ciclo-step"><span class="arrow">→</span></div>
+            <div class="ciclo-step"><span class="step-num step-copilot">5</span>Aceptar suger.</div>
+          </div>
+          <div class="install-block">
+            <div class="install-header">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              VS Code — Extensions
+            </div>
+            <pre><span class="c-cm"># En VS Code: Ctrl+Shift+X</span>
+<span class="c-cm"># Buscar: "GitHub Copilot"</span>
+<span class="c-cm"># Instalar extensión oficial</span>
+
+<span class="c-cm"># O desde terminal VS Code</span>
+code --install-extension GitHub.copilot
+code --install-extension GitHub.copilot-chat
+
+<span class="c-cm"># En JetBrains (IntelliJ/WebStorm)</span>
+<span class="c-cm"># Settings → Plugins → GitHub Copilot</span>
+
+<span class="c-cm"># Iniciar sesión con cuenta GitHub</span></pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; width:100%;">
+    <p>DevConcepts · Bibliotecas, Frameworks, APIs & IA · 2026</p>
+    <div class="footer-lang-badges">
+      <span class="tag-sm tag-lib" style="font-size:0.75rem;">JavaScript</span>
+      <span class="tag-sm tag-fw" style="font-size:0.75rem;">Java</span>
+      <span class="tag-sm tag-api" style="font-size:0.75rem;">REST API</span>
+      <span class="tag-sm" style="background:rgba(255,109,0,0.12);color:var(--accent-ia);font-size:0.75rem;">IA</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Tab switcher
+  function switchLang(lang, btn) {
+    document.querySelectorAll('.code-panels').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(lang).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
